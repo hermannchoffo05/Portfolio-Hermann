@@ -123,12 +123,15 @@
     reveals.forEach(function (el) { el.classList.add('in'); });
   }
 
-  /* ---------- Formulaire de contact ----------
-     Sans serveur : ouvre la messagerie du visiteur avec le message pré-rempli.
-     Pour un envoi direct, remplacez ce bloc par Formspree ou EmailJS. */
+  /* ---------- Formulaire de contact (envoi via Web3Forms) ---------- */
   var form = $('#contactForm');
   var note = $('#formNote');
-  var TO = 'hermannchoffo05@gmail.com';
+  var ACCESS_KEY = '7cd4b90d-f49a-46b5-a295-69bd79cdcc35';
+
+  function showNote(text, type) {
+    note.textContent = text;
+    note.className = 'form-note' + (type ? ' ' + type : '');
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -138,26 +141,37 @@
       subject: form.subject.value.trim(),
       message: form.message.value.trim()
     };
-    note.className = 'form-note';
 
     if (!d.name || !d.email || !d.subject || !d.message) {
-      note.textContent = 'Merci de remplir tous les champs.';
-      note.classList.add('err');
+      showNote('Merci de remplir tous les champs.', 'err');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) {
-      note.textContent = 'Veuillez saisir une adresse email valide.';
-      note.classList.add('err');
+      showNote('Veuillez saisir une adresse email valide.', 'err');
       form.email.focus();
       return;
     }
 
-    var body = d.message + '\n\n— ' + d.name + ' (' + d.email + ')';
-    window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(d.subject) + '&body=' + encodeURIComponent(body);
+    var btn = $('button[type="submit"]', form);
+    btn.disabled = true;
+    showNote('Envoi en cours…');
+    d.access_key = ACCESS_KEY;
 
-    note.textContent = 'Votre messagerie va s’ouvrir pour finaliser l’envoi.';
-    note.classList.add('ok');
-    form.reset();
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(d)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.success) throw new Error(res.message);
+        showNote('Merci ! Votre message a bien été envoyé.', 'ok');
+        form.reset();
+      })
+      .catch(function () {
+        showNote('L’envoi a échoué. Écrivez-moi à hermannchoffo05@gmail.com.', 'err');
+      })
+      .then(function () { btn.disabled = false; });
   });
 
   /* ---------- Aperçu en grand des images de projets ----------
