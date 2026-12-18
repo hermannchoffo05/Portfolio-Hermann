@@ -302,7 +302,17 @@ section { padding: clamp(4rem, 9vw, 7.5rem) 0; position: relative; }
 .project-body h3 { font-size: 1.35rem; }
 .project-body p { color: var(--soft); font-size: .94rem; flex: 1; }
 .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
-.tag { font-size: .72rem; font-weight: 700; letter-spacing: .03em; padding: .28rem .7rem; border-radius: 999px; border: 1px solid var(--border); color: var(--soft); }
+.tag {
+  --tc: var(--gold);
+  font-size: .72rem; font-weight: 700; letter-spacing: .03em; padding: .3rem .75rem; border-radius: 999px;
+  color: color-mix(in srgb, var(--tc) 72%, var(--text));
+  background: color-mix(in srgb, var(--tc) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc) 42%, transparent);
+  transition: background-color .25s, border-color .25s, transform .25s;
+}
+.tag:nth-child(2) { --tc: #60a5fa; } /* bleu */
+.tag:nth-child(3) { --tc: #34d399; } /* vert */
+.tag:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--tc) 24%, transparent); border-color: color-mix(in srgb, var(--tc) 70%, transparent); }
 .project-foot { padding-top: .3rem; font-size: .85rem; color: var(--soft); }
 
 /* ---------- 12. Services ---------- */
